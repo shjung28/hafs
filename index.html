@@ -115,7 +115,7 @@ ol li button{flex:none;padding:6px 14px}
 ol li button:not(.main){background:#e3c274;color:#4a3826;border:2px solid #a07c3a}
 ol li .face{width:48px;height:48px}
 .heart{display:flex;align-items:center;gap:10px;margin-top:2px;font-size:14px;color:var(--soft)}
-.heart .bar{flex:1;margin:0}
+.heart .bar{flex:1;margin:0}.heart .bar.max i{background:#1b858c}
 .bar{height:8px;border-radius:4px;background:#e6d9b2;overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;background:var(--gyul)}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -2172,14 +2172,14 @@ const kinds=f=>Object.keys(save.dex).filter(n=>f(BY[n])).length,laid=()=>Object.
 const GOAL=[null,
  [['물고기 종류',()=>kinds(i=>i.k=='fish'),5,'물가에서 낚시'],['인사한 주민',()=>RES.filter(r=>!r.star&&save.res[r.n].d>0).length,6,'지도(M)에 있는 곳이 나옴'],['놓은 가구',()=>Math.max(save.cnt.deco||0,laid()),3,'상점에서 사서 집에 놓기']],
  [['박물관 기증',()=>save.don.length,15,'처음 잡은 것을 박물관에 가져가기'],['지은 집',()=>Object.values(save.bld).flat().filter(e=>BUILD[e[0]].in).length,1,'건축(C)의 집 칸']],
- [['희귀한 것',()=>kinds(i=>rar(i)>1),5,'파란빛이나 금빛이 나는 것 찾기'],['친한 주민',()=>RES.filter(r=>save.res[r.n].f>=60).length,2,'인사, 부탁, 선물을 자주 하기']],
+ [['희귀한 것',()=>kinds(i=>rar(i)>1),5,'파란빛이나 금빛이 나는 것 찾기'],['친한 주민',()=>RES.filter(r=>save.res[r.n].f>=60).length,2,'서로 다른 주민과 친한 정도 2까지. 지도(M)에 나옴']],
  [['박물관 기증',()=>save.don.length,40,'섬마다 다니며 모으기'],['전설',()=>kinds(i=>rar(i)>2),1,'금빛이 나는 것 찾기']],
  [['유적 보물',()=>ruinN(),2,'야자섬 숨은 유적에서 네 층 깨고 상자 열기. 하루 한 번'],['박물관 기증',()=>save.don.length,48,'계절과 시간을 바꿔 가며 모으기'],['가 본 곳',()=>SPOTS.filter(seenSpot).length,12,'위의 가 볼 곳 보기']],
- [['깊은 방 단계',()=>save.cnt.deep||0,4,'유적 안 계단으로 내려가기'],['친한 주민',()=>RES.filter(r=>save.res[r.n].f>=60).length,4,'인사, 부탁, 선물을 자주 하기'],['전설',()=>kinds(i=>rar(i)>2),3,'금빛이 나는 것 찾기']],
+ [['깊은 방 단계',()=>save.cnt.deep||0,4,'유적 안 계단으로 내려가기'],['친한 주민',()=>RES.filter(r=>save.res[r.n].f>=60).length,4,'서로 다른 주민과 친한 정도 2까지. 지도(M)에 나옴'],['전설',()=>kinds(i=>rar(i)>2),3,'금빛이 나는 것 찾기']],
  [['깊은 방 단계',()=>save.cnt.deep||0,7,'유적 안 계단으로 내려가기'],['별똥별',()=>save.cnt.fall||0,20,'밤에 우리 섬에서 줍기'],['박물관 기증',()=>save.don.length,55,'계절과 시간을 바꿔 가며 모으기']],
  [['아틀란티스 종',()=>kinds(i=>i.k=='aqua'),3,'잠수함을 사서 아틀란티스에서 잡기'],['박물관 기증',()=>save.don.length,60,'섬마다 다니며 모으기']],
  [['아틀란티스 종',()=>kinds(i=>i.k=='aqua'),7,'네 구역을 다니며 잡기'],['가 본 곳',()=>SPOTS.filter(seenSpot).length,20,'위의 가 볼 곳 보기'],['지은 건물',()=>bldN(),4,'건축(C)의 집과 건물 칸']],
- [['깊은 방 단계',()=>save.cnt.deep||0,8,'유적 안 계단으로 내려가기'],['친한 주민',()=>RES.filter(r=>save.res[r.n].f>=60).length,6,'인사, 부탁, 선물을 자주 하기'],['별똥별',()=>save.cnt.fall||0,40,'밤에 우리 섬에서 줍기']],
+ [['깊은 방 단계',()=>save.cnt.deep||0,8,'유적 안 계단으로 내려가기'],['친한 주민',()=>RES.filter(r=>save.res[r.n].f>=60).length,6,'서로 다른 주민과 친한 정도 2까지. 지도(M)에 나옴'],['별똥별',()=>save.cnt.fall||0,40,'밤에 우리 섬에서 줍기']],
  [['박물관 기증',()=>save.don.length,68,'계절과 시간을 바꿔 가며 모으기'],['전설',()=>kinds(i=>rar(i)>2),5,'금빛이 나는 것 찾기'],['놓은 가구',()=>Math.max(save.cnt.deco||0,laid()),40,'상점에서 사서 집에 놓기']],
  [['아틀란티스 종',()=>kinds(i=>i.k=='aqua'),11,'네 구역을 다니며 잡기'],['깊은 방 단계',()=>save.cnt.deep||0,9,'유적 안 계단으로 내려가기'],['지은 건물',()=>bldN(),8,'건축(C)의 집과 건물 칸']],
  [['박물관 기증',()=>save.don.length,74,'계절과 시간을 바꿔 가며 모으기'],['별똥별',()=>save.cnt.fall||0,100,'밤에 우리 섬에서 줍기'],['가 본 곳',()=>SPOTS.filter(seenSpot).length,26,'위의 가 볼 곳 보기']],
@@ -2281,7 +2281,7 @@ function nextStep(){if(ready())return['별 받기','조건을 다 채웠다. 아
   case'박물관 기증':return give1?['박물관에 기증하기'+c,'가방에 아직 기증하지 않은 것이 있다',spotTo('museum')]:['새로운 것 잡기'+c,'처음 잡은 것을 박물관에 가져가기. 섬마다 나오는 것이 다르다',pondTo()];
   case'지은 집':return['집 짓기'+c,'아래 건축 버튼의 집 칸에서 고르기'];
   case'희귀한 것':return['희귀한 것 찾기'+c,'파란빛이나 금빛이 나는 것을 잡기'];
-  case'친한 주민':return['주민과 친해지기'+c,'인사, 부탁, 선물을 자주 하기',folkTo(r=>r.f<60)];
+  case'친한 주민':return['주민과 친해지기'+c,'인사, 부탁, 선물 하기. 친한 정도 2까지, 서로 다른 주민과',folkTo(r=>r.f<60)];
   case'유적 보물':return ruBox()?day1():['유적 보물 상자 열기'+c,seenSpot(spotTo('temple'))?'가운데 계단으로 내려가서 네 층 깨고 상자 열기':HIDE.temple,seenSpot(spotTo('temple'))?spotTo('temple'):spotTo('dock')];
   case'깊은 방 단계':return['유적 깊은 방'+c,'빛난 순서대로 발판 밟기',spotTo('temple')];
   case'별똥별':return night()&&fallN()<FMAX()?['별똥별 줍기'+c,'우리 섬에서 걷다 보면 근처에 떨어진다']:day1();
@@ -4170,7 +4170,7 @@ function bag(){const rf=rfList().length,sb=tab==0&&Object.keys(save.bag).length,
 $('bBag').onclick=bag;$('bGoal').onclick=()=>goals(0);$('bWear').onclick=()=>closet();$('bWork').onclick=()=>inn&&inn.k=='home'?decoOn():yard();for(const[k,f]of[['dRot',decoTurn],['dPut',decoPut],['dLit',()=>{const e=deco.sel;e[4]=litNext(e);keep();furnish();sfx('pick');decoBar()}],['dBuy',decoBuy],['dDark',()=>{ROOM().dark=ROOM().dark?0:1;keep();redo();sfx('pick');decoList()}],['dEnd',decoOff]])$(k).onclick=()=>{if(deco){f();cv.focus()}};for(const[k]of DTAB)$('dt-'+k).onclick=()=>{const pv=deco.pv;deco.tab=k;deco.pv=null;if(pv)redo();decoList();$('dList').scrollLeft=0};for(const[k,f]of[['bRot',()=>{plan.r=(plan.r+1)%4;aim();sfx('pick')}],['bCol',()=>{plan.c=hcol=(plan.c+1)%HC.length;plan.m.geometry=workGeo(plan.k,plan.c);sfx('pick')}],['bRaz',raze],['bList',yard],['bEnd',()=>{const c=carry;planOff();if(c)toolOn('move')}]])$(k).onclick=()=>{if(plan){f();cv.focus()}};
 const portrait=f=>thumb('f'+f.i,f.o.face()).replace('<img','<img class="face"');
 $('bMap').onclick=()=>mapOpen();
-function mapHere(){const folk=cur=='t'?`<h3>주민</h3><ol>${FOLK.filter(rOn).map(f=>{const s=save.res[f.n],h=HEART[s.g],b=s.g?HEART[s.g-1][0]:0,q=request(f);return`<li>${portrait(f)}<span>${f.n}<small>${s.q==gday()?'오늘 부탁 완료':`부탁 · ${KIND[q.q]||q.q} ${q.n}${UNIT(q.q)} · ${won(q.pay)}`}</small><div class="heart">친한 정도<div class="bar"><i style="width:${h?(s.f-b)/(h[0]-b)*100:100}%"></i></div></div></span></li>`}).join('')}</ol>`:'';
+function mapHere(){const folk=cur=='t'?`<h3>주민</h3><p class="next">하루 첫 인사 +3, 부탁 +12, 선물 +3~10. 2가 되면 친한 주민 · 지금 ${RES.filter(r=>save.res[r.n].f>=60).length}명</p><ol>${FOLK.filter(rOn).map(f=>{const s=save.res[f.n],h=HEART[s.g],b=s.g?HEART[s.g-1][0]:0,q=request(f);return`<li>${portrait(f)}<span>${f.n}<small>${s.q==gday()?'오늘 부탁 완료':`부탁 · ${KIND[q.q]||q.q} ${q.n}${UNIT(q.q)} · ${won(q.pay)}`}</small><div class="heart">친한 정도 ${s.g}/${HEART.length}<div class="bar${h?'':' max'}"><i style="width:${h?(s.f-b)/(h[0]-b)*100:100}%"></i></div>${h?`다음 선물까지 ${Math.max(1,h[0]-s.f)}`:'가장 친함 · 선물 다 받음'}</div></span></li>`}).join('')}</ol>`:'';
  open('지도',mapTabs()+`<canvas id="map"></canvas>${folk}`);mapBind();
  // 섬 둘레만 남기고 자른다
  let x0=99,x1=-99,z0=99,z1=-99;for(let i=0;i<120;i++){const a=i/120*TAU,d=R(a)+2.5,x=Math.cos(a)*d,z=Math.sin(a)*d;x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}x1=Math.max(x1,DOCK.x1+2);
