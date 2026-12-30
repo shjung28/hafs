@@ -900,7 +900,9 @@ Object.assign(HAT,{
  frogh:{n:'개구리 모자',p:1650,g:()=>[P(sph,'#7bb661',0,-.09,-.02,.5,.32,.48),...[-1,1].flatMap(s=>[P(sph,'#7bb661',s*.23,.2,.12,.13),P(sph,'#fffdf6',s*.23,.21,.2,.085,.085,.07),P(ball,'#33291f',s*.23,.21,.262,.035)])]},
  bandana:{n:'두건',p:750,g:()=>[P(sph,'#3f7fc4',0,-.1,-.03,.5,.3,.47),...[[-.2,.08,.3],[0,.14,.3],[.2,.08,.3],[-.1,.17,.12],[.12,.17,.1]].map(([x,y,z])=>P(ball,'#fffbe9',x,y,z,.035)),P(sph,'#3f7fc4',.0,-.12,-.52,.08),P(EAR,'#3f7fc4',.07,-.24,-.56,.07,.14,.03,0,0,2.7)]}});
 const SLOT=[['top','옷'],['over','겉옷'],['club','야잠'],['hat','모자'],['face','얼굴'],['back','등'],['feet','신발'],['tie','타이']],wearing=()=>({...save.wear,no:save.notie});
-const slotList=t=>t=='hat'?Object.entries(HAT).map(([id,h])=>({id,n:h.n,p:h.p})):t=='tie'?[...FIT.map((id,i)=>({id,n:['파란','빨간','노란','초록','보라'][i]+' 타이',p:0})),...Object.entries(FIT2).map(([id,n])=>({id,n,p:900}))]:Object.entries(WEAR).filter(([,w])=>t=='club'?w.club:w.s==t&&!w.club).map(([id,w])=>({id,n:w.n,p:w.p,au:w.au}));
+// 옷값은 모두 여기서 한꺼번에 올리고 내린다
+const wearP=p=>Math.round((p||0)*1.5/100)*100;
+const slotList=t=>t=='hat'?Object.entries(HAT).map(([id,h])=>({id,n:h.n,p:wearP(h.p)})):t=='tie'?[...FIT.map((id,i)=>({id,n:['파란','빨간','노란','초록','보라'][i]+' 타이',p:0})),...Object.entries(FIT2).map(([id,n])=>({id,n,p:wearP(900)}))]:Object.entries(WEAR).filter(([,w])=>t=='club'?w.club:w.s==t&&!w.club).map(([id,w])=>({id,n:w.n,p:wearP(w.p),au:w.au}));
 const hasIt=(t,q)=>!q.p||(t=='hat'?save.hats:t=='tie'?save.fits:save.gear).includes(q.id);
 const onNow=(o,t)=>t=='club'?o.wear.over||'':t=='hat'?o.hat:t=='tie'?(o.wear.no?'':o.fit):o.wear[t]||'';
 function putOn(o,t,id){if(t=='club')t='over';if(t=='hat')o.hat=id;else if(t=='tie'){o.wear.no=id?0:1;if(id)o.fit=id}else o.wear[t]=id}
