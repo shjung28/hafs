@@ -4169,6 +4169,7 @@ function gpBo(){const d=gpD;if(!d||d.en<.33||d.bo>.2)return;d.en-=.33;d.bo=1.25;
 // 시점: 0 위에서, 1 뒤에서, 2 운전석. 저장값은 GPVW 의 값
 const GPVW=[1,0,2];function gpView(){const d=gpD;if(!d)return;d.vw=[1,2,0][d.vw];save.gpv=GPVW[d.vw];keep();cut=1;if(!d.vw){yaw=0;pitch=d.p0}say1(['위에서 보기','뒤에서 보기','1인칭'][d.vw])}
 // 엔진 소리는 속도를 따라 올라간다
+function gpHot(){return !!gpD}
 function gpEng(k){if(!k||!ac||save.mute||document.hidden){if(gpEn){const e=gpEn;gpEn=null;e.g.gain.setTargetAtTime(0,ac.currentTime,.06);setTimeout(()=>{e.a.stop();e.b.stop();e.g.disconnect()},400)}return}if(!gpEn){const a=ac.createOscillator(),b=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();a.type='sawtooth';b.type='square';f.type='lowpass';g.gain.value=0;a.connect(f);b.connect(f);f.connect(g);g.connect(ac.destination);a.start();b.start();gpEn={a,b,f,g}}const d=gpD,s=Math.abs(d.v)/GPV,gr=(s*4.2)%1,t=ac.currentTime,hz=52+gr*58+s*62;gpEn.a.frequency.setTargetAtTime(hz,t,.05);gpEn.b.frequency.setTargetAtTime(hz*.5,t,.05);gpEn.f.frequency.setTargetAtTime(260+s*900+(d.bo>0?500:0),t,.08);gpEn.g.gain.setTargetAtTime(.016+s*.02,t,.1)}
 const gpHold=()=>!!cap||!!talk||fading||mode!='play'||$('dlg').open;
 function gpDrive(dt){gpDt=dt;const d=gpD;if(gpHold())dt=Math.min(dt,.05);const on=!gpHold()&&!(gpR&&gpR.fin),s=st&&st.on,kx=on?s?clamp(st.dx*1.35,-1,1):(keys.r||keys.tr||0)-(keys.l||keys.tl||0):0,gas=on?s?st.dy>.62?-1:1:(keys.u?1:0)-(keys.d?1:0):0;
@@ -4550,9 +4551,14 @@ const SONG={
  // 봄숲: 세 박자 피리
  b:{bpm:104,n:6,lead:'flute',v:.09,back:'bom',echo:.34,ch:'D A Bm F#m G D Em A D A Bm F#m G A D D',
   me:'F#5 - A5 - D6 -|C#6 - - B5 A5 -|B5 - F#5 - D5 -|A5 - - - F#5 -|G5 - B5 - D6 -|A5 - F#5 - D5 -|E5 - G5 - B5 -|A5 - - - . .|D6 - - C#6 A5 -|E5 - A5 - C#6 -|D6 - B5 - F#5 -|C#6 - - A5 - .|B5 - A5 - G5 -|E5 - G5 - C#5 -|D5 - F#5 - A5 -|D5 - - - . .'},
- // 서킷섬: 앞으로 달려 나가는 가락
- r:{bpm:138,n:8,lead:'pluck',v:.1,back:'hop',ch:'Em C G D Em C D D G D Em C Am C D D',
-  me:'E5 . E5 G5 - F#5 E5 .|G5 - E5 - C5 . D5 E5|D5 . B4 D5 - G5 - .|F#5 - E5 D5 - . . .|E5 . E5 G5 - A5 B5 .|C6 - B5 A5 - G5 - .|A5 . F#5 A5 - D6 - .|A5 - - - . . D5 -|B5 . B5 A5 - G5 D5 .|A5 . A5 G5 - F#5 D5 .|G5 . G5 F#5 - E5 B4 .|E5 - G5 - C6 - . .|C6 . B5 A5 - E5 A5 .|G5 . A5 G5 - E5 C5 .|D5 . F#5 A5 - D6 - .|D6 - - - . . . .'},
+ // 서킷섬: 마단조 록. 걸을 때는 가볍게, 차에 타면 전자 기타와 드럼이 모두 들어온다
+ r:{bpm:152,n:8,lead:'race',v:.1,back:'race',
+  ch:'Em Em C D Em G C D Em Em C D Am C D B7 Am Bm C D Am Bm C B7 C D Em G C D Em Em C D Em G C D Em B7',
+  me:'E5 . E5 G5 - A5 - B5|D6 - B5 - - A5 G5 -|E5 . E5 G5 - C6 - B5|A5 - F#5 - - D5 - .|E5 . E5 G5 - A5 - B5|D6 - - B5 - G5 - D6|E6 - D6 - C6 - G5 -|A5 - - - F#5 - . .|'
+   +'E5 . E5 G5 - A5 - B5|D6 - B5 - - E6 - -|G6 - E6 - D6 C6 - E6|D6 - A5 - - F#5 - .|C6 . C6 B5 - A5 - E5|G5 - C6 - - E6 - D6|D6 - C6 - A5 - F#5 -|B5 - - - D#6 - F#6 -|'
+   +'E6 - - C6 - - B5 -|D6 - - B5 - - F#5 -|E6 - - C6 - - G5 -|F#6 - - D6 - - A5 -|C6 - B5 C6 - E6 - -|D6 - C#6 D6 - F#6 - -|E6 - D6 E6 - G6 - -|F#6 - - - D#6 - B5 -|'
+   +'G5 - C6 - - D6 - E6|F#6 - - E6 - D6 - A5|B5 - - G6 - - F#6 -|D6 - - B5 - - D6 -|E6 - - D6 - C6 - G5|A5 - - D6 - - F#6 -|E6 - - - B5 - E6 -|G6 - F#6 - E6 - B5 -|'
+   +'G5 - C6 - - D6 - E6|F#6 - - E6 - D6 - A5|B5 - - G6 - - F#6 -|D6 - - B5 - - D6 -|E6 - G6 - - E6 - C6|D6 - F#6 - - A6 - F#6|G6 - - F#6 - - E6 -|D#6 - - F#6 - . . .'},
  // 외대부고: 가벼운 등굣길
  c:{bpm:112,n:8,lead:'flute',v:.085,back:'guitar',ch:'F C Dm Bb F C Bb C Dm Am Bb F Gm C F F',
   me:'A4 - C5 - F5 - E5 C5|G4 - C5 - E5 - . .|F5 - E5 D5 - A4 D5 -|D5 - Bb4 - F4 - . .|A4 C5 F5 - G5 - A5 -|G5 - E5 - C5 - . .|D5 - F5 - Bb5 A5 G5 -|G5 - - - . . C5 -|A5 - F5 - D5 - F5 A5|G5 - E5 - C5 - . .|D5 - Bb4 D5 F5 - D5 -|C5 - A4 - C5 - . .|Bb4 - D5 - G5 - F5 D5|E5 - G5 - Bb5 - G5 -|A5 - G5 F5 - C5 - A4|F5 - - - . . . .'},
@@ -4585,11 +4591,14 @@ const INST={
  kick(c,o,t,v){osc(c,o,'sine',120,t,.004,.16,v,45)},
  clave(c,o,t,v){osc(c,o,'triangle',1900,t,.001,.05,v)}};
 // 미리 만들어 두는 소리: gtr 나일론 줄(튕긴 줄이 떨며 잦아드는 셈), key 펠트 피아노, bel 종
-const SMP=new Map;function smp(c,k,m){const id=k+m+'/'+c.sampleRate;if(SMP.has(id))return SMP.get(id);const R=c.sampleRate,f=hz(m),L=R*(k=='gtr'?2.2:k=='key'?2.4:2)|0,B=c.createBuffer(1,L,R),a=B.getChannelData(0),rn=rng(m*7+3);
+const SMP=new Map;function smp(c,k,m){if((k=='pw'||k=='pm'||k=='ld'||k=='bs')&&!c.hf){const C=c;c=c.hfC=c.hfC||{hf:1,sampleRate:C.sampleRate/2,createBuffer:(...a)=>C.createBuffer(...a)}}const id=k+m+'/'+c.sampleRate;if(SMP.has(id))return SMP.get(id);const R=c.sampleRate,f=hz(m),L=R*(k=='gtr'?2.2:k=='pw'?1.7:k=='pm'||k=='bs'?.5:k=='ld'?1.3:k=='dr'?m==4?.6:.3:k=='key'?2.4:2)|0,B=c.createBuffer(1,L,R),a=B.getChannelData(0),rn=rng(m*7+3);
  if(k=='gtr'){const T0=R/f+.44,N=Math.floor(T0),fr=T0-N,ap=(1-fr)/(1+fr),l=new Float32Array(N);let z=0,mean=0;const cut=.36+Math.min(.3,(m-40)*.006);for(let i=0;i<N;i++){z+=(rn()*2-1-z)*cut;l[i]=z;mean+=z/N}const pk=Math.max(1,N*.19|0),e=l.slice();for(let i=0;i<N;i++)l[i]=(e[i]-mean)-.82*(e[(i-pk+N)%N]-mean);
   const loss=Math.pow(.001,1/(f*(m<52?3.4:2.7-(m-52)*.028)));let x1=0,y1=0,p=0;for(let i=0;i<L;i++){const q=(i%N+1)%N,v=(l[i%N]*.56+l[q]*.44)*loss,y=ap*v+x1-ap*y1;x1=v;y1=y;a[i]=l[i%N];l[i%N]=y}
   // 통의 울림: 낮은 쪽 두 군데
   for(const[w,g]of[[104,.55],[208,.35]]){const th=TAU*w/R,r=.9975;let u=0,v=0;for(let i=0;i<L;i++){const y=a[i]*(1-r)*2+2*r*Math.cos(th)*u-r*r*v;v=u;u=y;a[i]+=y*g}}}
+ else if(k=='pw'||k=='pm'){const l=[[0,1],[7,.8],[12,.55]].map(([d,g])=>[smp(c,'gtr',m+d).getChannelData(0),g]);let x1=0,y1=0,z=0,z2=0;const hp=Math.exp(-TAU*95/R),lp=1-Math.exp(-TAU*(k=='pw'?3400:850)/R);for(let i=0;i<L;i++){let v=0;for(const[b,g]of l)v+=(b[i]||0)*g;v=Math.tanh(v*7+.25)-.24;const y=hp*(y1+v-x1);x1=v;y1=y;z+=(y-z)*lp;z2+=(z-z2)*lp;a[i]=z2}}
+ else if(k=='ld'||k=='bs'){let p1=.13,p2=.61,p3=0,z=0,z2=0;const N=k=='ld',dt=f/R,sw=(p,e)=>{const s=2*p-1;return p<e?s-(p/e+p/e-p*p/e/e-1):p>1-e?s-((p-1)/e*((p-1)/e)+2*(p-1)/e+1):s};for(let i=0;i<L;i++){const u=i/R,vb=N&&u>.22?1+.008*Math.min(1,(u-.22)*5)*Math.sin(TAU*5.8*u):1,e1=dt*vb*(N?1.004:1),e2=dt*vb*.996;p1=(p1+e1)%1;p2=(p2+e2)%1;p3+=TAU*dt;const lp=1-Math.exp(-TAU*(N?3000+2600*Math.exp(-u*14):900+1500*Math.exp(-u*22))/R),v=N?sw(p1,e1)+sw(p2,e2):sw(p1,e1)*1.3+Math.sin(p3)*.7;z+=(v-z)*lp;z2+=(z-z2)*lp;a[i]=z2*Math.min(1,i/(R*.006))*(N?.7+.3*Math.exp(-u*7):Math.exp(-u*2.2))}}
+ else if(k=='dr'){const r=()=>rn()*2-1;let z=0,p=0;for(let i=0;i<L;i++){const u=i/R,n=r();z+=(n-z)*(m==2?.75:m==3?.6:.32);const h=n-z;if(m==0){p+=TAU*(46+125*Math.exp(-u*34))/R;a[i]=Math.sin(p)*Math.exp(-u*15)+h*.25*Math.exp(-u*380)}else if(m==1){p+=TAU*(175+70*Math.exp(-u*40))/R;a[i]=Math.sin(p)*.7*Math.exp(-u*24)+h*Math.exp(-u*19)}else a[i]=h*Math.exp(-u*(m==2?95:m==3?26:7))}}
  else{const H=k=='key'?[[1,1,1.5],[2,.34,.8],[3,.13,.45],[4,.07,.28],[5,.03,.18]]:[[1,1,1.1],[2.76,.34,.4],[5.4,.13,.16]];for(const[n,g,d]of H){if(f*n>R*.45)continue;const w=TAU*f*n*(k=='key'?Math.sqrt(1+.0004*n*n):1)/R,e=Math.exp(-6.9/(d*(k=='key'?1.7-(m-48)*.012:1.3)*R));let q=g;for(let i=0;i<L;i++){a[i]+=Math.sin(w*i)*q;q*=e}}if(k=='key'){let z=0;for(let i=0;i<R*.03;i++){z+=(rn()*2-1-z)*.12;a[i]+=z*.35*(1-i/(R*.03))}}const n0=R*.003|0;for(let i=0;i<n0;i++)a[i]*=i/n0}
  let mx=0;for(let i=0;i<L;i++)mx=Math.max(mx,Math.abs(a[i]));const fo=R*.08|0;for(let i=0;i<L;i++)a[i]*=.9/mx*Math.min(1,(L-i)/fo);SMP.set(id,B);return B}
 // 한 음 울리기. d 가 지나면 손으로 누르듯 잦아든다
@@ -4620,6 +4629,23 @@ BACK.isle=(c,o,h0,s,t,q,dim,b,ps,S)=>{const h=h0.y&&s>3?h0.y:h0,z=b>>3,first=ps=
  if(s==0&&(z>=2||dim)){const d=q*(h0.y?4:8);V.slice(1).forEach((n,i)=>strs(c,o,n+(z==3?12:0),t,d,.011,[-.5,.1,.5][i]))}if(s==4&&h0.y&&(z>=2||dim))h.n.slice(1).forEach((n,i)=>strs(c,o,n+(z==3?12:0),t,q*4,.011,[-.5,.1,.5][i]));
  if(z==1&&!dim&&s==6&&b%4==3)[0,2,3].forEach((k,i)=>plk(c,o,'bel',V[k]+24,t+i*q*.5,.7,.028,.4));
  if(!dim&&!first){INST.noise(c,o,6200,t,.05+.02*(s%2),s%2?.017:.009);if(s==2||s==6){INST.noise(c,o,1900,t,.07,.02);INST.clave(c,o,t,.007)}if(s==0||s==5)INST.kick(c,o,t,s?.07:.12);if(b%8==7&&s>5)INST.noise(c,o,3000,t,.09,.02)}};
+// 서킷섬. gpHot 이면 차에 탄 때
+INST.race=(c,o,f,t,d,v,m,b,ps)=>{const z=b>>3,e=60/152;if(!gpHot()){INST.pluck(c,o,f,t,d,v*.95);return}if(z==2&&ps%2==0||z<2&&ps%2){plk(c,o,'pw',m-12,t,d*.95,v*.95);plk(c,o,'ld',m,t,d*.9,v*.3,.2)}else{plk(c,o,'ld',m,t,d*.9,v*.85);if(z>2)plk(c,o,'ld',m-12,t,d*.9,v*.4,-.25)}plk(c,o,'ld',m,t+e*1.5,d*.6,v*.14,.5)};
+const drm=(c,o,k,t,v)=>{const s=c.createBufferSource(),g=c.createGain();s.buffer=smp(c,'dr',k);g.gain.value=v;s.connect(g);g.connect(o);s.start(t)};
+// 차에 타기 전에 한 칸에 하나씩 만들어 둔다
+const RWM=[...[0,1,2,3,4].map(k=>['dr',k]),...[33,35,38,40,28,31,36].flatMap(m=>[['bs',m],['bs',m+12],['pw',m+12],['pm',m+12]]),...[71,74,76,78,79,81,83,84,85,86,87,88,90,91,93].flatMap(m=>[['ld',m],['pw',m-12],['ld',m-12]])];
+BACK.race=(c,o,h,s,t,q,dim,b,ps)=>{const z=b>>3,hot=gpHot(),r=h.b<40?h.b:h.b-12,lo=r<28?r+12:r,fill=b%8==7,top=z>2;
+ if(!hot){const w=RWM[b*8+s];if(!ps&&w)smp(c,...w);if(s==0||s==3||s==6)INST.bass(c,o,hz(h.b),t,q*1.6,.13);INST.pluck(c,o,hz(h.n[[0,2,3,1,2,3,1,2][s]]+12),t,q*.8,.022);if(dim)return;if(s==0||s==4)INST.kick(c,o,t,.13);if(s==2||s==6)INST.noise(c,o,2200,t,.08,.03);INST.noise(c,o,7800,t,.03,s%2?.016:.01);return}
+ // 베이스: 여덟 번 모두 달리고 끝에서 한 옥타브 뛴다
+ plk(c,o,'bs',lo+(s==3||s==7?12:0),t,q*.8,z==2?.085:.11);
+ // 기타: 앞은 끊어 치고 뒤는 길게. 두 대가 양쪽에서
+ const G=(d,v,k='pw')=>{plk(c,o,k,lo+12,t,d,v,-.55);plk(c,o,k,lo+12,t+.011,d*.98,v*.9,.55)};
+ if(top){if(s==0||s==3)G(q*2.7,.085);else if(s==6)G(q*1.8,.08)}else if(z==2){if(s==0)G(q*7.6,.066)}else if(s==0||s==3)G(q*.8,.076);else if(s==6)G(q*1.7,.072);else G(q*.36,.075,'pm');
+ // 드럼: 0 큰북 1 작은북 2 모자 3 열린 모자 4 심벌
+ if(z==2&&b%8<4){if(s==0)drm(c,o,0,t,.17);if(s==4)drm(c,o,1,t,.1)}else{if(top?s%2==0:s==0||s==4||s==(b%2?5:3))drm(c,o,0,t,.19);if((s==2||s==6)&&!(fill&&s==6))drm(c,o,1,t,.14)}
+ if(fill&&s>3)for(let i=0;i<2;i++)drm(c,o,1,t+i*q/2,.06+.022*(s-4)+.01*i);
+ if(top&&s%2)drm(c,o,3,t,.055);else for(let i=0;i<2;i++)drm(c,o,2,t+i*q/2,i?.022:.05);
+ if(s==0&&b%8==0)drm(c,o,4,t,.12)};
 // 방 울림: 잦아드는 잡음으로 만든다
 const revOf=c=>{if(c.rvB)return c.rvB;const n=c.sampleRate*1.7|0,B=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const a=B.getChannelData(k),r=rng(91+k);let z=0;for(let i=0;i<n;i++){const u=i/n;z+=(r()*2-1-z)*(.62-.45*u);a[i]=i<c.sampleRate*.012?0:z*Math.pow(1-u,3.4)}}return c.rvB=B};
 function stepOf(c,o,S,i,t,q,dim){const b=(i/S.n|0)%S.C.length,s=i%S.n,ps=i/S.n/S.C.length|0,u=t+(s%2&&S.sw?S.sw*q:0);BACK[S.back](c,o,S.C[b],s,u,q,dim,b,ps,S);for(const e of S.M[b])if(e[0]==s)INST[S.lead](c,o,hz(e[1]),u,e[2]*q,S.v*(dim?.8:1),e[1],b,ps,dim)}
@@ -4627,7 +4653,7 @@ function outOf(c,to,S){const g=c.createGain();g.connect(to);if(S.rev){const v=c.
 let nextN=0,air=null;const songKey=()=>mode=='title'?'t':inn&&SONG[inn.k]?inn.k:inn&&inn.k.startsWith('dep')?'dep':inn&&inn.k=='office'?'shop':cur;
 function music(){if(!ac||save.mute||ac.state!='running')return;const k=songKey(),now=ac.currentTime;
  if(!air||air.k!=k){if(air){const o=air.g;o.gain.cancelScheduledValues(now);o.gain.setValueAtTime(o.gain.value,now);o.gain.linearRampToValueAtTime(0,now+.7);setTimeout(()=>{o.disconnect();if(o.tail)o.tail.forEach(n=>n.disconnect())},2500)}const g=outOf(ac,mg,SONG[k]);g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(1,now+.9);nextN=now+(air?.45:.1);air={k,g,i:0}}
- if(nextN<now)nextN=now+.1;const S=SONG[k],dim=night()&&!inn,q=60/S.bpm/2*(dim?1.12:1);while(nextN<now+.4){stepOf(ac,air.g,S,air.i++,nextN,q,dim);nextN+=q}}
+ if(nextN<now)nextN=now+.1;const hot=k=='r'&&gpHot(),S=SONG[k],dim=night()&&!inn&&!hot,q=60/S.bpm/2*(dim?1.12:1);if(hot!=!!air.hot){air.hot=hot;if(hot)air.i=0}while(nextN<now+.4){stepOf(ac,air.g,S,air.i++,nextN,q,dim);nextN+=q}}
 
 
 
