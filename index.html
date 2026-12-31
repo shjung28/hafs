@@ -1823,9 +1823,9 @@ function cloudStep(){const on=!inn||!!inn.out&&!inn.out.sea;for(const c of cloud
 // 평소에는 화면 뒤 색만 쓴다. 가끔(섬의 하루마다 정해짐) 분홍 노을, 별이 가득한 밤, 오로라, 무지개가 뜬다
 // 날짜로 정하므로 친구와 같은 하늘을 본다. 카메라를 따라다니는 큰 공 안쪽에 그려 사진에도 찍힌다
 const SKYN={sun:'분홍 노을',star:'별이 가득한 밤',aur:'오로라',bow:'무지개'};
-const uSky={uT,uW:{value:new T.Vector4},uN:{value:0},uH:{value:new T.Vector2(-.3,.3)}};
+const uSky={uT,uW:{value:new T.Vector4},uN:{value:0},uE:{value:new T.Vector3},uH:{value:new T.Vector2(-.3,.3)}};
 const skyD=new T.Mesh(new T.SphereGeometry(60,48,32),new T.ShaderMaterial({uniforms:uSky,side:T.BackSide,transparent:true,depthWrite:false,vertexShader:`varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*viewMatrix*vec4(cameraPosition+position,1.);gl_Position.z=gl_Position.w*.99999;}`,
-fragmentShader:`uniform float uT,uN;uniform vec4 uW;uniform vec2 uH;varying vec3 vD;
+fragmentShader:`uniform vec3 uE;uniform float uT,uN;uniform vec4 uW;uniform vec2 uH;varying vec3 vD;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}
@@ -1843,6 +1843,7 @@ void main(){vec3 d=normalize(vD);float az=atan(d.x,-d.z),el=asin(d.y),t=clamp((e
   float k=clamp(s*uN*smoothstep(-.05,.25,t),0.,1.);c=mix(c,sc,k);a=max(a,k);}
  if(uW.w>.001){float r=length(vec2(az-.1,(el-uH.x+.16)*1.05)),x=(r-.44)/.085;vec3 g=vec3(0);if(x>0.&&x<1.){g=clamp(abs(mod((1.-x)*4.8+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);g=mix(vec3(1.),g,.62);float al=smoothstep(0.,.16,x)*smoothstep(1.,.84,x)*.62*uW.w*smoothstep(1.5,.6,t);c=mix(c*a,g,al);a=al+a*(1.-al);}
   float in1=smoothstep(.44,.2,r)*.16*uW.w;c=mix(c,vec3(1.),in1*(1.-a));a=max(a,in1);}
+ float em=max(uE.r,max(uE.g,uE.b));if(em>.002){vec3 g=uE*(.3+.7*smoothstep(1.4,0.,t));float b=min(1.,a+max(g.r,max(g.g,g.b)));c=(c*a+g)/max(b,.001);a=b;}
  gl_FragColor=vec4(c,a);}`}));
 skyD.frustumCulled=false;skyD.renderOrder=-20;skyD.visible=false;scene.add(skyD);
 let skyT='',skyTold='';const skyRoll=(d,k)=>rng(d*7+k*1013+3)();
@@ -4972,48 +4973,56 @@ function nyYear(){const k=new Date(nyNow()+324e5);return k.getUTCFullYear()+(k.g
 function nyT(){return(nyNow()-(Date.UTC(nyYear(),0,1)-324e5))/1000}
 // 자정 앞뒤로는 게임 시계가 실제 시계와 같아진다. 그 전후 5분은 시간이 빨리 흘러 이어진다
 function nyH(h){const t=nyT();if(t<-600||t>1500)return h;const c=((t/3600)%24+24)%24,go=(a,b,k)=>(a+((b-a)%24+24)%24*k)%24;return t<-300?go(h,c,sm(-600,-300,t)):t>1200?go(c,h,sm(1200,1500,t)):c}
-// 불꽃 차례표의 몇 초째인지. 1월 1일에는 게임 밤마다 3분씩 다시 쏜다
-function nySeq(){const t=nyT();if(t>=-300&&t<602)return t;if(t>1500&&t<86400){const s=(hour()-20.5)*60;if(s>=0&&s<180)return s<20?s:s+gday()%3*170}return null}
+// 불꽃 차례표의 몇 초째인지. 1월 1일에는 게임 밤(저녁 7시 반~새벽 4시 반)마다 처음부터 끝까지 다시 쏜다
+function nySeq(){const t=nyT();if(t>=-300&&t<606)return t;if(t>640&&t<1200||t>1500&&t<86400){const s=((hour()-19.5+24)%24)*60;if(s<548)return s<480?s-2:s+58}return null}
 const NYC=['#ff3a2e','#ff8a14','#ffc928','#2ee67a','#22b0ff','#6a72ff','#ff4db4','#ffe9b8'],nyWarm=new T.Color('#ffd9a0'),nyRt=new T.Vector3,nyFw=new T.Vector3,nyA1=new T.Vector3,nyA2=new T.Vector3;
-let nyV=false,nyW=0,nyC=0,nyK=null,nySv=null,nyAuto=0,nyFl=0,nyFlC=new T.Color,nyBm=0,nyBell=9,nyTick=null,nyFn=0,nyFx=null,nyCd=0,nyHint=0,nyTold=0;
+let nyV=false,nyW=0,nyC=0,nyK=null,nySv=null,nyAuto=0,nyFl=0,nyFlC=new T.Color,nyBm=0,nyBell=9,nyTick=null,nyFn=0,nyFx=null,nyCd=0,nyHint=0,nyTold=0,nyQk=0,nyDay=0;
 /* 불꽃 모양. 점마다 방향, 무작위 값, 꼬리에서 몇 번째인지를 갖는다 */
 const nyGe={};function nyGeo(k){if(nyGe[k])return nyGe[k];const p=[],s=[],l=[],r=rng(k.length*31+7),put=(x,y,z,n,q=r())=>{for(let i=0;i<n;i++){p.push(x,y,z);s.push(q);l.push(i/n)}},flat=(f,n,m)=>{for(let i=0;i<n;i++){const[x,y]=f(i/n);put(x,y,(r()-.5)*.1,m)}};
  p.push(0,0,0);s.push(0);l.push(-1);
  if(k=='ball'||k=='will'||k=='palm'){const n=k=='ball'?170:k=='will'?84:22,m=k=='ball'?6:k=='will'?18:22;for(let i=0;i<n;i++){const u=1-2*(i+.5)/n,a=i*2.39996+r()*.3,q=Math.sqrt(1-u*u),R=k=='ball'?(i%4?.94+r()*.1:.5+r()*.1):.78+r()*.24;put(q*Math.cos(a)*R,(k=='palm'?Math.abs(u)*.8+.2:u)*R,q*Math.sin(a)*R,m)}}
+ else if(k=='dahl'){for(let i=0;i<300;i++){const u=1-2*(i+.5)/300,a=i*2.39996+r()*.2,q=Math.sqrt(1-u*u),R=.95+r()*.08;put(q*Math.cos(a)*R,u*R,q*Math.sin(a)*R,9,r()*.7)}for(let i=0;i<140;i++){const u=1-2*(i+.5)/140,a=i*2.39996,q=Math.sqrt(1-u*u),R=.5+r()*.06;put(q*Math.cos(a)*R,u*R,q*Math.sin(a)*R,6,.74+r()*.26)}}
+ else if(k=='crown'){for(let i=0;i<250;i++){const u=1-2*(i+.5)/250,a=i*2.39996+r()*.3,q=Math.sqrt(1-u*u),R=.8+r()*.22;put(q*Math.cos(a)*R,u*R,q*Math.sin(a)*R,34)}}
+ else if(k=='fan'){for(let i=0;i<13;i++){const a=(i/12-.5)*1.7,R=1-Math.abs(a)*.12;for(let j=0;j<3;j++)put(Math.sin(a)*R+(r()-.5)*.025,Math.cos(a)*R+(r()-.5)*.03,(r()-.5)*.03,54)}}
+ else if(k=='fall'){for(let i=0;i<5200;i++)put(r()*2-1,0,(r()-.5)*.03,1)}
  else if(k=='ring'){for(let i=0;i<64;i++){const a=i/64*TAU;put(Math.cos(a),Math.sin(a)*.34,Math.sin(a)*.94,5)}for(let i=0;i<40;i++){const u=1-2*(i+.5)/40,a=i*2.39996,q=Math.sqrt(1-u*u);put(q*Math.cos(a)*.42,u*.42,q*Math.sin(a)*.42,4,.8+r()*.2)}}
  else if(k=='heart')flat(u=>{const a=u*TAU;return[Math.sin(a)**3*.98,(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/16.5]},90,5);
  else if(k=='star')flat(u=>{const v=u*10,i=Math.floor(v),f=v-i,P1=j=>{const a=j*TAU/10,R=j%2?.42:1;return[Math.sin(a)*R,Math.cos(a)*R]},a=P1(i),b=P1(i+1);return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]},90,5);
  else{const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});c.width=420;c.height=130;g.font='120px Jua,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(k,210,70);const d=g.getImageData(0,0,420,130).data,st=k.length>4?6:5;for(let y=2;y<130;y+=st)for(let x=2;x<420;x+=st)if(d[(y*420+x)*4+3]>120)put((x-210)/125,(65-y)/125,(r()-.5)*.05,2)}
  const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('aS',new T.Float32BufferAttribute(s,1));g.setAttribute('aL',new T.Float32BufferAttribute(l,1));return nyGe[k]=g}
 // 종류마다: 빠르기, 처짐, 떠 있는 시간, 꼬리 길이(초), 점 크기, 반짝임
-const NYK={ball:[2.4,.9,2.3,.2,.34,.8],will:[1.5,1.25,4.2,.85,.3,1],palm:[1.9,1.5,2.9,.75,.44,.3],ring:[2.6,.7,2.2,.16,.34,.4],heart:[2.6,.45,2.8,.12,.36,.5],star:[2.6,.45,2.8,.12,.36,.5],text:[3,.12,5,.05,.4,.6]};
-const nyMt=()=>new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uT,uO:{value:new T.Vector3},uX:{value:new T.Vector3(1,0,0)},uC:{value:new T.Color},uD:{value:new T.Color},uA:{value:-9},uF:{value:0},uH:{value:1},uZ:{value:1},uP:{value:1},uK:{value:new T.Vector3},uL:{value:new T.Vector3}},
-vertexShader:`attribute float aS,aL;uniform vec3 uO,uX,uC,uD,uK,uL;uniform float uA,uF,uH,uZ,uP,uT;varying vec4 vC;
+const NYK={ball:[2.4,.9,2.3,.2,.34,.8],will:[1.5,1.25,4.2,.85,.3,1],palm:[1.9,1.5,2.9,.75,.44,.3],ring:[2.6,.7,2.2,.16,.34,.4],heart:[2.6,.45,2.8,.12,.36,.5],star:[2.6,.45,2.8,.12,.36,.5],text:[3,.12,5,.05,.4,.6],dahl:[2.1,.6,3.2,.3,.27,.9],crown:[1.25,.62,6,1.3,.17,1],fan:[1.5,1.1,2.8,.7,.22,.6],fall:[0,0,12,0,.135,0]};
+const nyMt=()=>new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uT,uO:{value:new T.Vector3},uX:{value:new T.Vector3(1,0,0)},uC:{value:new T.Color},uD:{value:new T.Color},uA:{value:-9},uF:{value:0},uH:{value:1},uZ:{value:1},uP:{value:1},uK:{value:new T.Vector4},uL:{value:new T.Vector3}},
+vertexShader:`attribute float aS,aL;uniform vec3 uO,uX,uC,uD,uL;uniform vec4 uK;uniform float uA,uF,uH,uZ,uP,uT;varying vec4 vC;
 void main(){vec3 p=uO;float al=0.,sz=uL.y*uZ*2.1;vec3 c=uC;
- if(aL<0.){al=uA<0.?0.:exp(-uA*5.5)*.55;sz=uZ*13.;c=mix(uC,vec3(1.,.95,.85),.5);}
- else if(uA<0.){float u=(uA+1.15)/1.15-aL*.12-fract(aS*41.)*.2;al=u>0.&&aS<.22?.55*(1.-aL)*smoothstep(1.,.75,u*.8):0.;u=clamp(u,0.,1.);p.y-=uH*pow(1.-u,1.7);p.x+=sin(aS*90.+uT*9.)*.012*uH*(1.-aL);c=vec3(1.,.82,.52);sz*=.6;}
+ if(aL<0.){al=uA<0.||uH<.1?0.:exp(-uA*5.5)*.55+exp(-uA*1.3)*.07;sz=uZ*13.;c=mix(uC,vec3(1.,.95,.85),.5);}
+ else if(uF>1.5){float v=fract(aS*31.7+uA*(.3+aS*.12)),on=smoothstep(0.,.05,uA-v*.8)*smoothstep(uL.x,uL.x-2.5,uA+v);p+=uX*(position.x*uZ*14.+sin(aS*400.+v*5.)*.35);p.y+=(1.-position.x*position.x)*3.-fract(aS*53.)*1.6;p.y-=(v*.35+v*v*.65)*uK.w;al=on*(1.-v)*(.45+.55*step(.4,fract(sin(aS*77.+floor(uT*14.))*437.6)));c=mix(vec3(1.,.95,.8),uC,smoothstep(0.,.4,v));sz*=1.-.4*v;}
+ else if(uA<0.){float u=(uA+1.15)/1.15-aL*.12-fract(aS*41.)*.2;al=uH>.1&&u>0.&&aS<.22?.55*(1.-aL)*smoothstep(1.,.75,u*.8):0.;u=clamp(u,0.,1.);p.y-=uH*pow(1.-u,1.7);p.x+=sin(aS*90.+uT*9.)*.012*uH*(1.-aL);c=vec3(1.,.82,.52);sz*=.6;}
  else{float a=uA-aL*uK.z;if(a>0.){vec3 d=uF>.5?uX*position.x+vec3(0.,1.,0.)*position.y+vec3(-uX.z,0.,uX.x)*position.z:position;p+=d*uZ*14.*(1.-exp(-a*uK.x));p.y-=uK.y*uZ*a*a;float n=uA/uL.x+(fract(aS*17.)-.5)*.22;
-  al=pow(1.-aL,1.6)*(1.-smoothstep(.5,1.,n));al*=mix(1.,step(.42,fract(sin(aS*77.+floor(uT*16.+aS*9.))*437.6)),smoothstep(.45,.75,n)*uL.z);c=mix(aS>.72?uD:uC,vec3(1.,.97,.9),(1.-smoothstep(0.,.32,uA))*.7);sz*=1.-.55*aL;}}
+  al=pow(1.-aL,1.6)*(1.-smoothstep(.5,1.,n));al*=mix(1.,step(.42,fract(sin(aS*77.+floor(uT*16.+aS*9.))*437.6)),smoothstep(.45,.75,n)*uL.z);c=mix(aS>.72?uD:uC,vec3(1.,.97,.9),(1.-smoothstep(0.,.32,uA))*.7);c*=mix(vec3(1.),vec3(1.,.62,.42),aL);sz*=1.-.5*aL;}}
  vec4 m=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(sz*uP/max(.1,-m.z),0.,500.);if(al<.004)gl_Position=vec4(2.,2.,2.,1.);vC=vec4(c,al);}`,
 fragmentShader:`varying vec4 vC;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(mix(vC.rgb,vec3(1.),smoothstep(.16,0.,d)*.3)*1.1,vC.a*smoothstep(.5,.06,d));}`});
 const nyPool=[];
 // b: 터지는 때(nyC 기준), 자리, 크기(1이면 반지름 10m)
-function nyGo(k,b,o,z,c,c2,h){let s=nyPool.find(s=>!s.on);if(!s){if(nyPool.length<(calm?8:22)){const m=nyMt();s={o:new T.Points(nyGeo('ball'),m),u:m.uniforms};s.o.frustumCulled=false;s.o.renderOrder=6;scene.add(s.o);nyPool.push(s)}else s=nyPool.reduce((a,q)=>q.b<a.b?q:a)}
- const N=NYK[k]||NYK.text,u=s.u;s.on=1;s.b=b;s.q=0;s.z=z;s.L=N[2];s.o.geometry=nyGeo(k);u.uO.value.copy(o);u.uX.value.copy(nyRt);u.uC.value.set(c);u.uD.value.set(c2);u.uF.value=k=='heart'||k=='star'||!NYK[k]?1:0;u.uH.value=h;u.uZ.value=z;u.uK.value.set(N[0],N[1],N[3]);u.uL.value.set(N[2],N[4],N[5]);u.uA.value=-9;return s}
+function nyGo(k,b,o,z,c,c2,h){let s=nyPool.find(s=>!s.on);if(!s){if(nyPool.length<(calm?8:34)){const m=nyMt();s={o:new T.Points(nyGeo('ball'),m),u:m.uniforms};s.o.frustumCulled=false;s.o.renderOrder=6;scene.add(s.o);nyPool.push(s)}else s=nyPool.reduce((a,q)=>q.b<a.b?q:a)}
+ const N=NYK[k]||NYK.text,u=s.u;s.on=1;s.b=b;s.q=0;s.z=z;s.L=N[2];s.o.geometry=nyGeo(k);u.uO.value.copy(o);u.uX.value.copy(nyRt);u.uC.value.set(c);u.uD.value.set(c2);u.uF.value=k=='fall'?2:k=='heart'||k=='star'||k=='fan'||!NYK[k]?1:0;u.uH.value=h;u.uZ.value=z;u.uK.value.set(N[0],N[1],N[3],o.y-1);u.uL.value.set(N[2],N[4],N[5]);u.uA.value=-9;return s}
 /* 차례표: k초에 터질 것들 [늦춤, 모양, 좌우(-1~1), 높이(0~1), 크기, 색, 색] */
 function nyPlan(k){const r=rng(k*977+nyYear()*13),c=()=>NYC[r()*NYC.length|0],x=()=>r()*2-1,y=()=>.25+r()*.75,Y=String(nyYear()),l=[],add1=(k1,X,h,z,o=r()*.8,a=c(),b=c())=>l.push([o,k1,X,h,z,a,b]);
  if(k<-60){if(k%15==0)add1('ball',x()*.6,y(),.5)}else if(k<-11){if(k%6==0)add1(['ball','ring'][r()*2|0],x()*.8,y(),.55)}else if(k<0);
- else if(k==0){add1(Y,0,.62,1.05,0,'#ffb02a','#ffcf63');for(const s of[-1,1]){add1('ball',s*.95,.3,.8,.05,'#ff3a2e','#ffc928');add1('will',s*.8,1.1,.7,.7,'#ffb02a','#ffdf8a')}}
- else if(k<20){if(k<4){if(k>1)add1('ball',x(),.2+r()*.2,.6)}else{add1(['ball','ring','palm','ball'][k%4],x(),y(),.75+r()*.4);add1('ball',x(),y(),.5+r()*.3)}}
+ else if(k==0){add1(Y,0,.6,1.45,0,'#ffb02a','#ffcf63');for(const q of[-1,1]){add1('crown',q,.8,1.5,.5,'#ff9d1c','#ffc95e');add1('dahl',q,.25,1.1,.1,'#ff3a2e','#ffc928')}for(const q of[-.9,-.45,0,.45,.9])add1('fan',q,0,1.1,.05,'#ffd070','#fff0c8')}
+ else if(k<20){if(k<4)add1('fan',(k-2)*.8,0,1.2,0);else{add1('dahl',x(),y(),1.15+r()*.45);add1('ball',x(),y(),.8+r()*.3);if(k%4==0)add1('crown',x()*.6,.6+r()*.4,1.9,.2,'#ff9d1c','#ffc95e');if(k%5==0)for(const q of[-.85,.85])add1('fan',q,0,1.1,0)}}
  else if(k<540){const e=k-20,m=Math.floor(e/30)%6,s=e%30;if(s>27)return l;
-  if(m==0){add1('ball',Math.sin(e*.9)*.9,y(),.7+r()*.4);if(k%3==0)add1('ball',x(),y(),.45)}
-  else if(m==1){if(k%2==0)add1('will',x()*.8,.6+r()*.4,1.05+r()*.3,0,'#ffac2e','#ffd98a');if(k%3==0)add1('ring',x(),.3,.5);if(k%4==1)add1('ball',x(),.4,.6)}
-  else if(m==2){add1(['ring','heart','star'][k%3],x()*.85,y(),.55+r()*.25);if(k%2)add1('ball',x(),y(),.4)}
-  else if(m==3){if(k%3==0){const a=c();for(const q of[-.9,-.3,.3,.9])add1('palm',q,.45+.2*Math.abs(q),.62,Math.abs(q)*.5,a,'#fff0c8')}}
-  else if(m==4){if(s==2)add1('HAFS',0,.6,.95,0,'#3fa4ff','#a9dcff');else if(s>6)add1(['ball','star'][k%2],x(),y(),.7)}
-  else if(k%3==0){add1('will',x()*.9,.7+r()*.3,1.2,0,'#ff9a2a','#ffd98a');add1('will',x()*.9,.5,.8,.7,'#ff5f9c','#ffc2d8')}}
- else if(k<597){add1('ball',x(),y(),.8+r()*.4);if(k%2)add1('will',x(),y(),.9,.3,'#ffac2e','#ffd98a');if(k%3==0)add1(['ring','heart','star','palm'][k/3%4],x(),y(),.7);if(k>585)add1('ball',x(),y(),.6)}
- else if(k==599)add1(Y,0,.62,1.1,0,'#ffb02a','#ffcf63');return l}
+  // 묶음마다 끝 3초는 한꺼번에
+  if(s>24){const a=c();for(const q of[-.8,0,.8])add1('dahl',q,.35+r()*.5,1.25,r()*.4,a);if(s==25)for(const q of[-.9,-.3,.3,.9])add1('fan',q,0,1.15,0,a,'#fff0c8');if(s==27)add1('crown',0,.8,2.3,.3,'#ff9d1c','#ffc95e')}
+  else if(m==0){add1('dahl',Math.sin(e*.9)*.9,y(),1.05+r()*.45);if(k%3==0)add1('ball',x(),y(),.7);if(k%5==0)add1('fan',Math.sin(e*.9)*.9,0,1.05,0)}
+  else if(m==1){if(s==1||s==13)add1('fall',0,0,3.1,0,'#ffb54a','#ffd98a');if(k%3==0)add1('crown',x()*.75,.6+r()*.4,1.8+r()*.5,0,'#ff9d1c','#ffc95e');if(k%3==1)add1('dahl',x(),y(),1)}
+  else if(m==2){add1(['ring','heart','star'][k%3],x()*.85,y(),.85+r()*.3);if(k%2)add1('dahl',x(),y(),.95);if(k%6==0)for(const q of[-.7,.7])add1('fan',q,0,1.1,0)}
+  else if(m==3){const a=c();if(s%8<5)add1('fan',(s%8-2)*.45*(s%16<8?1:-1),0,1.25,0,a,'#fff0c8');if(k%3==0)for(const q of[-.9,-.3,.3,.9])add1('palm',q,.45+.25*Math.abs(q),1,Math.abs(q)*.5,a,'#fff0c8');if(s==7||s==18)add1('crown',0,.8,2.1,0,'#ff9d1c','#ffc95e')}
+  else if(m==4){if(s==2){add1('HAFS',0,.6,1.3,0,'#3fa4ff','#a9dcff');for(const q of[-.9,.9])add1('fan',q,0,1.2,0,'#3fa4ff','#ffffff')}else if(s>6){add1('dahl',x(),y(),1.1+r()*.4);if(k%4==0)add1('crown',x()*.7,.8,1.8,0,'#8fc8ff','#ffffff')}}
+  else{if(s==1||s==13)add1('fall',0,0,3.1,0,'#ff9fc0','#ffd98a');if(k%3==0){add1('crown',x()*.8,.7+r()*.3,1.9,0,'#ff9a2a','#ffe3a0');add1('dahl',x()*.9,.4,1.05,.7,'#ff5f9c','#ffe0ea')}}}
+ // 마무리 1분: 점점 빽빽하게
+ else if(k<597){add1('dahl',x(),y(),1.2+r()*.6);add1('ball',x(),y(),.9);if(k%12==0)add1('fall',0,0,3.1,0,'#ffb54a','#ffd98a');if(k%3==0)add1('crown',x()*.8,.6+r()*.4,2+r()*.4,.3,'#ff9d1c','#ffc95e');if(k%4==0)for(const q of k>575?[-.9,-.45,0,.45,.9]:[-.8,.8])add1('fan',q,0,1.2,0);if(k>578){add1('dahl',x(),y(),1.3);if(k%2)add1(['ring','heart','star','palm'][(k>>1)%4],x(),y(),1)}}
+ else if(k==599){add1(Y,0,.6,1.45,0,'#ffb02a','#ffcf63');for(const q of[-1,1]){add1('crown',q,.8,1.6,.3,'#ff9d1c','#ffc95e');add1('crown',q*.5,1,2.3,3.4,'#ff9d1c','#ffc95e')};for(const q of[-.9,-.45,0,.45,.9])add1('fan',q,0,1.3,0,'#ffd070','#fff0c8')}return l}
 /* 하늘 보기 */
 const nyOk=()=>mode=='play'&&!inn&&!trip&&!cap&&!deco&&!talk&&!fading&&!gpD&&!gpG&&!scope&&!perch&&!pkOn(),nyCh=()=>nyW>.02&&!cap,nyFar=()=>nyCh()||pkCh()||!!cap||!!perch;
 function nyLook(on){if(on==nyV||on&&!nyOk())return;nyV=on;if(on){nySv=[yaw,pitch];yaw=nyYaw();document.body.classList.add('nyv');if(!skf)pl.dir=yaw+Math.PI;cut=1;nyW=1}else{nyW=0;document.body.classList.remove('nyv');if(nySv)[yaw,pitch]=nySv;nySv=null;cut=1;size()}nyQs='';hud()}
@@ -5023,7 +5032,7 @@ let nyRT=null;function nyYaw(){const o=Math.atan2(-pl.x,-pl.z),W=40,h=32,n=calm?
  uK.value=.0032;nyW=1;ren.shadowMap.autoUpdate=false;ren.setRenderTarget(nyRT);let best=1e9,k=o;const f=uF.value,f0=f.clone();f.set(pl.x,pl.y+.9,pl.z);
  for(let i=0;i<n;i++){const a=o+(i%2?1:-1)*Math.ceil(i/2)*TAU/n;B.set(Math.sin(a),Math.cos(a));nyCam();cam.updateMatrixWorld();ren.clear();ren.render(scene,cam);ren.readRenderTargetPixels(nyRT,0,0,W,h,px);let v=(1-Math.cos(a-o))*9;for(let y=11;y<h;y++)for(let x=0;x<W;x++)if(px[(y*W+x)*4+3]>40){const u=Math.abs(x-W/2+.5)/(W/2);v+=(u<.62&&y>15&&y<28?2.2:.8)*(1.2-u)}if(v<best){best=v;k=a}}
  ren.setRenderTarget(null);ren.shadowMap.autoUpdate=au;B.set(...b0);uK.value=k0;f.copy(f0);hid.forEach(m=>m.visible=true);on.forEach(m=>m.visible=false);return k}
-function nyCam(){if(!nyCh())return;const f=uF.value,tall=innerHeight>innerWidth,B=uB.value,d=tall?7.4:7;cam.position.set(f.x+B.x*d,f.y+.75,f.z+B.y*d);cam.position.y=Math.max(cam.position.y,(H(cam.position.x,cam.position.z)||0)+.7);const a=tall?.33:.25;cam.lookAt(cam.position.x-B.x,cam.position.y+Math.tan(a),cam.position.z-B.y);const F=tall?68:54;if(cam.fov!=F){cam.fov=F;cam.updateProjectionMatrix()}if(cam.view)cam.clearViewOffset()}
+function nyCam(){if(!nyCh())return;const f=uF.value,tall=innerHeight>innerWidth,B=uB.value,d=tall?7.4:7;cam.position.set(f.x+B.x*d,f.y+.75,f.z+B.y*d);cam.position.y=Math.max(cam.position.y,(H(cam.position.x,cam.position.z)||0)+.7);const a=(tall?.42:.36)+(calm?0:Math.sin(nyC*47)*nyQk*.005);cam.lookAt(cam.position.x-B.x,cam.position.y+Math.tan(a),cam.position.z-B.y);const F=tall?72:62;if(cam.fov!=F){cam.fov=F;cam.updateProjectionMatrix()}if(cam.view)cam.clearViewOffset()}
 /* 한 발 쏘기. 가까이 있는 친구 화면에도 뜬다 */
 function nyFire(){if(nyC<nyCd)return;nyCd=nyC+.7;const c=rnd()*NYC.length|0,k=rnd()*5|0;nyFn=(nyFn+1)%1e4;nyFx=[nyFn,k,c];nyShot(pl.x,pl.z,k,c);if(!skf)pl.dir=yaw+Math.PI;act||sfx('swing')}
 function nyShot(x,z,k,c){const far=nyFar(),d=far?17:5;nyA2.set(x-uB.value.x*d,(far?9.5+rnd()*2.5:3+rnd()),z-uB.value.y*d);nyGo(['ball','ring','heart','star','palm'][k],nyC+(far?1:.7),nyA2,far?.32:.15,NYC[c],NYC[(c+3)%8],nyA2.y)}
@@ -5032,19 +5041,19 @@ let nyQs='';function nyHud(t,q){let e=$('nyq');if(!e){e=document.createElement('
  const p=v=>String(v).padStart(2,'0'),n=Math.ceil(-t),near1=t>=-3600&&t<0,show=mode=='play'&&!cap&&!sfHere()&&!gpD&&(near1||q!=null),lb=near1?`<span>${nyYear()}년까지</span><b>${n>=3600?'1:00:00':p(n/60|0)+':'+p(n%60)}</b>`:q!=null?`<span>${nyYear()}년 불꽃놀이</span>`:'',bt=q!=null&&(nyV||nyOk())?`<button id="nyB" aria-pressed="${nyV}">${nyV?'그만 보기':'하늘 보기'}<kbd>Y</kbd></button>`:'',h=lb+bt;e.hidden=!show;if(show&&h!=nyQs){nyQs=h;const k=e.lastElementChild,f=k&&k==document.activeElement;e.innerHTML=h;const b=$('nyB');if(b){b.onclick=()=>{nyLook(!nyV);cv.focus()};if(f)b.focus()}}
  const g=$('nyn'),c=t>=-10&&t<0&&mode=='play'&&!cap?String(n):'';g.hidden=!c;if(c!=nyTick){nyTick=c;if(c){g.textContent=c;if(ac&&!save.mute)tone(c<4?660:520,ac.currentTime,.16,.16,'triangle')}}}
 const nyDong=()=>{if(!ac||save.mute)return;const t=ac.currentTime;for(const[f,v,d]of[[82,.3,6],[123.5,.13,5],[165.4,.1,4.2],[207,.06,3],[331,.035,2]])tone(f,t,d,v);hiss(t,.12,.12,420)};
-function nyBoom(z){if(!ac||save.mute||nyC<nyBm)return;nyBm=nyC+.13;const t=ac.currentTime+.12,v=Math.min(1,z)*.9;tone(95,t,.55,.16*v,'sine',38);hiss(t,.5,.13*v,520);if(z>.7)for(let i=0;i<5;i++)hiss(t+.5+Math.random()*.9,.05,.05*v,3600)}
+function nyBoom(z){if(!ac||save.mute||nyC<nyBm)return;nyBm=nyC+.13;const t=ac.currentTime+.12,v=Math.min(1,z)*.9;tone(95,t,.55,.16*v,'sine',38);hiss(t,.5,.13*v,520);if(z>.9){tone(58,t,1.5,.26*v,'sine',26);hiss(t,1.7,.13*v,240);hiss(t+.42,1.3,.05*v,200)}if(z>.7)for(let i=0;i<5;i++)hiss(t+.5+Math.random()*.9,.05,.05*v,3600)}
 // 새해 선물: 1월 3일까지 들어오면 한 번
 HAT.nycone={n:'새해 고깔모자',p:20000,dp:4,g:()=>{const l=[],K=['#d8402f','#fff3d6','#f2b03a','#fff3d6'];for(let i=0;i<7;i++){const a=i/7,b=(i+1)/7,r=u=>.27*(1-u)+.006;l.push(P(new T.CylinderGeometry(r(b),r(a),.62/7+.002,28,1),K[i%4],0,.02+(i+.5)*.62/7,0))}l.push(P(torX(.275,.026,30),GO,0,.02,0,1,1,1,Math.PI/2),...cRing(7,.1,(x,z,a,i)=>P(sph,i%2?'#ffd75a':'#fff6df',x*.62,.68+Math.sin(i*2.3)*.035,z*.62,.05)),P(sph,'#ffd75a',0,.68,0,.075),star3('#ffd75a',0,.22,.205,.1,0,0));return l}};
 function nyGift(t){if(t<28||t>259200||mode!='play'||trip||talk||act||cap||fading||nyV||$('dlg').open||noteT>0)return;const k='ny'+nyYear();if(save.cnt[k])return;save.cnt[k]=1;const m=nyYear()*10;save.money+=m;if(!save.hats.includes('nycone'))save.hats.push('nycone');keep();sfx('win');note(`<span style="padding-left:10px">${nyYear()}년 선물<small>새해 고깔모자, +${won(m)}</small></span>`);noteT=6}
-function nyStep(dt){nyC+=dt;nyFl=Math.max(0,nyFl-dt*2.6);const t=nyT(),q=nySeq(),out=mode=='play'&&!inn;if(nyV&&(!nyOk()||q==null))nyLook(false);nyHud(t,q);nyGift(t);
- if(t>-13&&t<-9&&!nyAuto&&nyOk()&&!act&&!$('dlg').open&&!skf){nyAuto=1;nyLook(true)}if(t>-43200&&t<-3700&&!nyTold&&nyC>8&&nyOk()&&!act&&!$('dlg').open&&!(popT>0)&&noteT<=0){nyTold=1;say1('오늘 밤 12시에 불꽃놀이')}if(t>-60&&t<-50&&!nyHint&&mode=='play'&&inn&&!sfHere()){nyHint=1;say1('밖으로 나가면 불꽃놀이가 보임')}
+function nyStep(dt){nyC+=dt;nyFl=Math.max(0,nyFl-dt*1.9);nyQk=Math.max(0,nyQk-dt*2.2);const t=nyT(),q=nySeq(),out=mode=='play'&&!inn;if(nyV&&(!nyOk()||q==null))nyLook(false);nyHud(t,q);nyGift(t);
+ if(t>-13&&t<-9&&!nyAuto&&nyOk()&&!act&&!$('dlg').open&&!skf){nyAuto=1;nyLook(true)}if(t>-43200&&t<-3700&&!nyTold&&nyC>8&&nyOk()&&!act&&!$('dlg').open&&!(popT>0)&&noteT<=0){nyTold=1;say1('오늘 밤 12시에 불꽃놀이')}if(t>1500&&t<86400&&!nyDay&&nyC>8&&nyOk()&&!act&&!$('dlg').open&&!(popT>0)&&noteT<=0){nyDay=1;say1(q==null?'오늘은 밤마다 불꽃놀이':'하늘 보기를 누르면 불꽃놀이가 크게 보임')}if(t>-60&&t<-50&&!nyHint&&mode=='play'&&inn&&!sfHere()){nyHint=1;say1('밖으로 나가면 불꽃놀이가 보임')}
  if(t>=0&&t<31){if(nyBell>6)nyBell=Math.floor(t/6);if(t>=nyBell*6&&nyBell<5){nyBell++;if(mode=='play')nyDong()}}
  // 화면 앞쪽 하늘에 쏜다. 걸을 때는 작게 가까이
  const B=uB.value;nyFw.set(-B.x,0,-B.y);nyRt.set(B.y,0,-B.x);if(q==null||!out)nyK=null;else{const v=q+1.2,e=Math.floor(v);if(nyK==null||e<nyK||e-nyK>4)nyK=e-1;while(nyK<e){nyK++;if(calm&&nyK%2&&nyK)continue;const far=nyFar(),tall=innerHeight>innerWidth,f=uF.value,D=far?46:7,w=far?(tall?13:29):(tall?2.2:5.6);
-   for(const[o,k,x,y,z,c,c2]of nyPlan(nyK)){const g=!NYK[k],s=(g&&tall&&far?clamp(innerWidth/innerHeight*1.2,.5,1):1)*(far?1:.17);nyA1.copy(f).addScaledVector(nyFw,D+(far?Math.abs(x)*4:0)).addScaledVector(nyRt,x*w);nyA1.y=far?(tall?14:9)+y*(tall?21:17):f.y+1.5+y*2;nyGo(k,nyC+nyK+o-q,nyA1,z*s*(g?1.15:.92),c,c2,far?nyA1.y:2.6)}}}
+   for(const[o,k,x,y,z,c,c2]of nyPlan(nyK)){const low=k=='fan'||k=='fall';if(low&&!far)continue;const g=!NYK[k],big=z>1.4,Q=far?(k=='fall'?1.45:big?1.4:low?1.15:1):1,s=(g&&tall&&far?clamp(innerWidth/innerHeight*1.2,.5,1):1)*(far?1:.17);nyA1.copy(f).addScaledVector(nyFw,(D+(far?Math.abs(x)*4:0))*Q).addScaledVector(nyRt,x*w*Q*(tall&&far&&Math.abs(x)==1?1.75:1));nyA1.y=k=='fall'?27:k=='fan'?1:far?((tall?16:13)+y*(tall?27:22))*Q:f.y+1.5+y*2;nyGo(k,nyC+nyK+o-q,nyA1,(far?z:Math.min(z,1))*s*(g?1.15:k=='fan'?1.6:.92),c,c2,low?0:far?nyA1.y:2.6)}}}
  for(const f of mates.values()){const w=f.q.fw,on=out&&seen1(f);if(w&&f.fw!=null&&w[0]!=f.fw&&on)nyShot(f.x,f.z,w[1],w[2]);f.fw=w?w[0]:f.fw??-1}
- const px=ren.domElement.height/2/Math.tan(cam.fov*Math.PI/360);for(const s of nyPool){if(!s.on)continue;const a=nyC-s.b;if(a>s.L||!out){s.on=0;s.o.visible=false;continue}s.o.visible=a>-1.15;s.u.uA.value=a;s.u.uP.value=px;if(a>=0&&!s.q){s.q=1;nyBoom(s.z*(s.z<.25?2.2:1));if(!calm){nyFl=Math.min(1,nyFl+Math.min(.6,s.z*.6));nyFlC.copy(s.u.uC.value)}}}}
-function nyLit(){if(nyCh()){uSky.uN.value*=.32;uSky.uW.value.y*=.7}if(nyFl<.01||inn)return;amb.color.lerp(nyFlC,nyFl*.3);amb.intensity*=1+nyFl*.3}
+ const px=ren.domElement.height/2/Math.tan(cam.fov*Math.PI/360);for(const s of nyPool){if(!s.on)continue;const a=nyC-s.b;if(a>s.L||!out){s.on=0;s.o.visible=false;continue}s.o.visible=a>-1.15;s.u.uA.value=a;s.u.uP.value=px;if(a>=0&&!s.q){s.q=1;if(s.u.uF.value<2)nyBoom(s.z*(s.z<.25?2.2:1));if(!calm){nyFl=Math.min(1,nyFl+Math.min(.7,s.z*.5));if(s.z>1.4)nyQk=1;nyFlC.copy(s.u.uC.value)}}}}
+function nyLit(){const e=inn?0:nyFl*(nyFar()?.34:.1);uSky.uE.value.set(nyFlC.r*e,nyFlC.g*e,nyFlC.b*e);if(nyCh()){uSky.uN.value*=.32;uSky.uW.value.y*=.7}if(nyFl<.01||inn)return;amb.color.lerp(nyFlC,nyFl*.45);amb.intensity*=1+nyFl*.6}
 addEventListener('keydown',e=>{if(e.code!='KeyY'||e.repeat||e.metaKey||e.ctrlKey||e.target.tagName=='INPUT'||$('dlg').open||mode!='play'||nySeq()==null)return;nyLook(!nyV);e.preventDefault()});
 /* ---------- 원래 있던 건물 키우기: 레벨 1, 2, 3 ---------- */
 // save.blv = {office:1, 보리:2 …} 는 올린 단계 수. 상점과 옷가게는 save.sl, save.wl 을 그대로 쓰고 둘 다 키우면 백화점(레벨 3)
@@ -5179,6 +5188,7 @@ HAT.star20={n:'무지개 왕관',p:90000,dp:4,g:()=>[P(torX(.31,.04,32),GO,0,.02
 /* ---------- 업데이트 소식: 접속하면 처음에 한 번 ---------- */
 // 새로 올릴 때마다 맨 앞에 한 줄 더한다: [번호(1씩 커짐), 날짜, [[이름, 하는 법, {net:친구 판에서만, to:이때까지만}], …]]
 const UPD=[
+ [7,'1월 1일',[['밤마다 불꽃놀이','1월 1일 하루 동안 게임 속 저녁 7시 반부터 새벽 4시 반까지',{to:Date.UTC(2027,0,1,15)}],['더 큰 불꽃','하늘을 덮는 금빛 불꽃, 땅에서 솟는 불꽃, 금빛 폭포. 하늘 보기(Y)를 누르면 크게 보임',{to:Date.UTC(2027,0,1,15)}]]],
  [6,'12월 31일 밤 9시 40분',[['모던 가구 36개','모던 화이트, 모던 그레이, 모던 블랙 세트. 보통 상점에서도 팔아요'],['모던 벽지 3개, 바닥 3개','집 → 꾸미기 → 벽지, 바닥. 모던 가구와 색이 맞음']]],
  [5,'12월 31일 밤 9시 반',[['평범한 가구 30개','원목, 시골집, 앤티크 세트. 보통 상점에서도 팔아요'],['벚꽃, 밤하늘, 숲속, 궁전, 카페 세트','이제 백화점에서만 팔아요. 이미 산 것은 그대로'],['주민과 건물 이사 고침','섬사무소 → 이사. 이제 고른 자리로 옮겨짐'],['별 16개부터 저장 고침','새로고침해도 별이 줄지 않음']]],
  [4,'12월 31일 밤 9시',[['새 가구 40개','벚꽃, 밤하늘, 숲속, 궁전, 카페 세트'],['가구 세트 칸','상점 밤이 → 가구 → 세트. 어울리는 것끼리 모여 있음']]],
