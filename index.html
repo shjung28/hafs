@@ -609,7 +609,7 @@ function load(k){cur=k;depDim();perch=scope=null;$('scp').hidden=true;I=ISL[k];c
  const put=(x,z,h)=>{const g=new T.Group;g.position.set(x,h??H(x,z),z);grp.add(g);return g};
  if(k=='t')for(const[id,b]of[...Object.entries(BLD).filter(([i])=>i!='wear'||!depOn()),...RES.filter(rOn).map(r=>['r',{...r,rn:r.n,n:r.n+' 집',w:1.75,d:1.45}])]){const g=put(b.x,b.z,.47),res=id=='r',lv=isle().lv||1;let sc=1;
    const ho=id=='home'&&homeP(lv,sn,se.fl),m=add(build(ho?ho.ps:res?gwHut(b,sn,se.fl):MODEL[id](sn)),mat,g),w=add(build(ho?ho.win:gwWin(id,b,sn,se.fl)),winM,g,false);
-   if(res)sc=.84;if(id=='shop'&&depOn())sc=.82;g.scale.setScalar(sc);if(GLASS[id])sign(b.n,...SIGN[id],g);
+   if(res)sc=.84;if(id=='shop'&&depOn())sc=.82;if(id=='office'&&gwL(id)==2)sc=.88;g.scale.setScalar(sc);if(GLASS[id])sign(b.n,...SIGN[id],g);
    {const tk=res?gwL(b.rn):id=='home'?(isle().flr||[]).length:gwL(id);const ll=id=='home'?[]:gwLit(id,b,sn,se.fl),li=ll.length?add(build(ll),festM,g,false):null;blds.push({id,...b,hw:b.w,g,m,w,li,...(tk?{far:7+tk*2.4,vr:5+tk*2}:{})})}outS.b.push([b.x,b.z,b.w,b.d])}
  if(k=='t')for(const q of wgLots())outS.b.push(Object.assign([q.x,q.z,q.w,q.d],{wg:1}));
  // 나무, 꽃
@@ -4941,11 +4941,11 @@ const gwOf=(sn,k)=>{const o=gwO();let ps=gwO0(sn);if(!k){o.p=ps;return o}const w
  // 걸개
  for(const x of k==2?[-1.12,1.12]:[-3.0,3.0]){const y=k==2?4.55:4.95;l.push(P(box,GO,x,y+.72,2.24,.58,.06,.06),P(box,'#33456b',x,y-.05,2.24,.48,1.5,.03),P(gab,'#33456b',x,y-.8,2.24,.24,.2,.03,Math.PI),star3(GO,x,y+.3,2.27,.15),P(box,GO,x,y-.45,2.265,.48,.06,.02))}
  // 시계탑
- const h=k==2?2.5:1.3,b0=4.55+H,w=k==2?2:1.8,cy=b0+(k==2?1.5:.95),z=.2;l.push(P(box,cr,0,b0+h/2,z,w,h+.6,w),RB(tr,0,b0+h+.26,z,w+.34,.2,w+.34,.05),P(box,GO,0,b0+h+.38,z,w+.24,.06,w+.24));for(const x of[-1,1])for(const q of[-1,1])l.push(RB(tr,x*w/2,b0+h/2,z+q*w/2,.24,h+.5,.24,.04));
+ const h=k==2?1.5:1.3,b0=4.55+H,w=k==2?2:1.8,cy=b0+.95,z=.2;l.push(P(box,cr,0,b0+h/2,z,w,h+.6,w),RB(tr,0,b0+h+.26,z,w+.34,.2,w+.34,.05),P(box,GO,0,b0+h+.38,z,w+.24,.06,w+.24));for(const x of[-1,1])for(const q of[-1,1])l.push(RB(tr,x*w/2,b0+h/2,z+q*w/2,.24,h+.5,.24,.04));
  l.push(P(GCY,GO,0,cy,z+w/2+.03,.68,.1,.68,Math.PI/2),P(GCY,'#fffdf4',0,cy,z+w/2+.07,.57,.08,.57,Math.PI/2),...Array.from({length:12},(_,i)=>P(ball,i%3?GO:te2,Math.sin(i*TAU/12)*.46,cy+Math.cos(i*TAU/12)*.46,z+w/2+.12,i%3?.03:.05)),P(box,'#3a2f2a',0,cy+.17,z+w/2+.13,.05,.36,.03),P(box,'#3a2f2a',.12,cy,z+w/2+.13,.26,.05,.03),P(GLB,GO,0,cy,z+w/2+.14,.05));
  let ty=b0+h+.4;if(k==2){// 종이 보이는 방
-  for(const x of[-1,1])for(const q of[-1,1])l.push(P(cyl,tr,x*.72,ty+.62,z+q*.72,.12,1.24,.12),P(box,GO,x*.72,ty+1.2,z+q*.72,.3,.08,.3));l.push(P(lth([[0,.9],[.12,.88],[.2,.7],[.26,.36],[.4,.1],[.38,.04],[0,.04]],24),GO,0,ty+.2,z),P(ball,'#8a5a34',0,ty+.2,z,.09),RB(tr,0,ty+1.3,z,1.9,.16,1.9,.05),P(box,GO,0,ty+1.4,z,1.8,.05,1.8));for(const x of[-1,1])gwBulb(o,[x*.9,ty+1.22,z+.98],[0,ty+1.22,z+.98],4,0,.06);ty+=1.4}
- const sp=k==2?2.7:1.5;l.push(P(new T.CylinderGeometry(.0,1,1,4,1).rotateY(Math.PI/4),te,0,ty+sp/2,z,(w/2+.3)*1.3,sp,(w/2+.3)*1.3),P(GLB,GO,0,ty+sp+.05,z,.15),P(cyl,GO,0,ty+sp+.3,z,.03,.5,.03),star3(GO,0,ty+sp+.75,z,.34));
+  for(const x of[-1,1])for(const q of[-1,1])l.push(P(cyl,tr,x*.72,ty+.48,z+q*.72,.12,.96,.12),P(box,GO,x*.72,ty+.92,z+q*.72,.3,.08,.3));l.push(P(lth([[0,.9],[.12,.88],[.2,.7],[.26,.36],[.4,.1],[.38,.04],[0,.04]],24),GO,0,ty+.14,z,.85,.85,.85),P(ball,'#8a5a34',0,ty+.14,z,.08),RB(tr,0,ty+1.02,z,1.9,.16,1.9,.05),P(box,GO,0,ty+1.12,z,1.8,.05,1.8));for(const x of[-1,1])gwBulb(o,[x*.9,ty+.94,z+.98],[0,ty+.94,z+.98],4,0,.06);ty+=1.12}
+ const sp=k==2?1.5:1.4;l.push(P(new T.CylinderGeometry(.0,1,1,4,1).rotateY(Math.PI/4),te,0,ty+sp/2,z,(w/2+.3)*1.3,sp,(w/2+.3)*1.3),P(GLB,GO,0,ty+sp+.05,z,.15),P(cyl,GO,0,ty+sp+.2,z,.03,.3,.03),star3(GO,0,ty+sp+.55,z,.3));
  if(k==2){for(const s of[-1,1])gwTower(o,s*3.42,1.62,0,3.2+H+.95,.66,{wall:cr,frame:te2,roof:te,flag:s<0?'#d85c4a':'#e2b23a'},[1.75,4.3,6.2]);l.push(P(box,'#96213a',0,.225,2.85,1.5,.03,1.3),P(box,GO,0,.22,2.85,1.64,.03,1.36))}
  return o};
 MODEL.office=sn=>gwOf(sn,gwL('office')).p;
@@ -5024,6 +5024,7 @@ HAT.star20={n:'무지개 왕관',p:90000,dp:4,g:()=>[P(torX(.31,.04,32),GO,0,.02
 /* ---------- 업데이트 소식: 접속하면 처음에 한 번 ---------- */
 // 새로 올릴 때마다 맨 앞에 한 줄 더한다: [번호(1씩 커짐), 날짜, [[이름, 하는 법, {net:친구 판에서만, to:이때까지만}], …]]
 const UPD=[
+ [3,'12월 31일 밤 9시',[['높은 건물','앞에 서면 꼭대기까지 보임. 섬사무소 시계탑은 조금 낮아짐']]],
  [2,'12월 31일 밤',[['키운 건물 새 모습','섬사무소 시계탑과 종, 박물관 금빛 돔, 가게와 주민 집의 탑. 밤에는 전구가 켜짐'],['키우는 곳','섬사무소 → 건물 키우기']]],
  [1,'12월 31일',[['전체채팅','메시지(T)의 전체 칸. 다른 섬에 있는 친구도 봄',{net:1}],['새해 카운트다운','오늘 밤 11시부터. 12시에 불꽃놀이',{to:Date.UTC(2026,11,31,15,10)}],['집 2층, 3층','섬사무소 → 집 → 층 올리기'],['건물 레벨 1, 2, 3','섬사무소 → 건물 키우기. 박물관은 날마다 관람료를 받음'],['건물 이사','섬사무소 → 이사. 별 3개부터'],['별 16~20','불꽃 발사대, 회전그네, 하늘배, 무지개 왕관'],['업데이트 소식','다시 보려면 메뉴(P) → 업데이트 소식']]]];
 let updS=0;const updL=u=>u[2].filter(([,,o])=>!o||(!o.net||NW)&&(!o.to||Date.now()<o.to));
@@ -5799,7 +5800,7 @@ let shot={z:1,s:0},cut=1;const rowOf=(dy,dz,D,p)=>.5-(dy*Math.cos(p)-dz*Math.sin
 function frameUp(f,D,tall){const h=innerHeight,top=62/h;if(trip||skf||deco||cap||perch)return[1,0];if(talk)return[shot.z,Math.min(shot.s,.1)];
  if(inn){const edge=(tall?1-150/h:.95)-rowOf(-f.y,(inn.z1||inn.d/2)-f.z,D,pitch);return[1,clamp(edge,0,.26)]}
  let z=1,s=0;for(const b of[...blds,...built.filter(b=>b.F.in)]){const x=Math.abs(pl.x-b.x)-(b.hw||b.w)*.6,d=pl.z-b.z;if(d<1||d>11||x>4)continue;if(!b.top){const g=b.m.geometry;g.computeBoundingBox();b.top=g.boundingBox.max.y*b.g.scale.y}
-  const w=(1-sm(0,4,x))*(1-sm(6,11,d)),k=1+w*clamp((b.top-3.5)*.075,0,.3),dz=b.z-f.z;z=Math.max(z,k);s=Math.max(s,w*clamp(top-rowOf(b.top+b.g.position.y-f.y-dz*dz*uK.value,dz,D*k,pitch),0,.2))}return[z,s]}
+  const w=(1-sm(0,4,x))*(1-sm(6,11,d)),dz=b.z-f.z,gap=k=>top-rowOf(b.top+b.g.position.y-f.y-dz*dz*uK.value,dz,D*k,pitch);let k=1+clamp((b.top-3.5)*.075,0,.3);if(b.top>6)while(k<1.9&&gap(k)>.21)k+=.02;k=1+w*(k-1);z=Math.max(z,k);s=Math.max(s,w*clamp(gap(k),0,b.top>6?.22:.2))}return[z,s]}
 function snap(){cut=1;pl.y=floor(pl.x,pl.z);uF.value.set(sfHere()?sfEye():pl.x,pl.y+.9,pl.z)}
 const turn=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
 function wield(o,tl,k,t){tl.geometry=k=='swing'?net:rod;tl.position.set(.3,.55,.3);tl.rotation.set(k=='swing'?-.9+sm(.05,.3,t)*2.5:k=='cast'?-1+sm(.1,.35,t)*1.8:k=='bite'?.95:.75,0,0);o.A[1].rotation.x=-1.4}
